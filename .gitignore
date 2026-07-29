@@ -11,4 +11,6 @@ wheels/
 
 
 # Data
-/data/text_files/*
+/data/*
+.env
+.env.*
