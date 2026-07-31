@@ -14,3 +14,7 @@ wheels/
 /data/*
 .env
 .env.*
+
+# DB
+chroma_db
+chroma_db/*

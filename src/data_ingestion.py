@@ -13,9 +13,10 @@ load_dotenv(env_path)
 SECRET_KEY = os.getenv("GOOGLE_API_KEY")
 print("SECRET KEY : ", SECRET_KEY)
 
-# step:1 => Data Ingestion:
+# ========== step:1 => Data Ingestion: =========
+
 # Loading the document
-folder_path = Path("data") / "data_src"
+folder_path = Path("data") / "data_src" / "temp"
 
 
 def load_all_docs(folder_path: str) -> list[Document]:
@@ -47,28 +48,36 @@ docs = load_all_docs(folder_path)
 first_doc = docs[0]
 print(f"Number of pages: {len(docs)}")
 
-# step:2 => Text Spliting/Chunking:
+# ========== step:2 => Text Spliting/Chunking: ==========
+
 text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=1200,  # ~200-250 words per chunk
+    chunk_size=1400,  # ~200-250 words per chunk
     chunk_overlap=0,  # ~25-30 words overlap
     separators=["\n\n", "\n", " ", ""],  # Tries to split on paragraphs first
 )
 splitted_docs = text_splitter.split_documents(docs)
 print(f"Split documentation into {len(splitted_docs)} chunks.")
 
-for i in range(0, len(splitted_docs)):
-    print(f"Chunk {i}: {splitted_docs[i].page_content}\n")
+# for i in range(len(splitted_docs)):
+#    print(f"Chunk {i}: {splitted_docs[i].page_content}\n")
 
-# step:3 => Creating Embeddings and Vector Store:
+# ======== step:3 => Creating Embeddings and Vector Store: ==========
 
-# loading the embedding model
-embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-2")
+# --------- loading the embedding model -----
+
+# TODO:SEND THE CHUNKS TO EMBEDDING MODEL IN THE FORM OF BATCHES BECAUSE THE MODEL HAS 100 REQUEST PER MINUTE LIMIT
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="models/gemini-embedding-2", api_key=SECRET_KEY
+)
+
+# Create the Chroma vector store
 vectorstore = Chroma(
     collection_name="data_collection",
     persist_directory="./chroma_db",
     embedding_function=embeddings,
 )
 
+# Adding the chunks to the vector store
 vectorstore.add_documents(splitted_docs)
 print("Documents added to the vector store.")
 
